@@ -1,0 +1,1166 @@
+DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khan2kizzy Music | Usambazaji & Mauzo ya Nyimbo</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --surface: #14141a;
+      --surface-2: #1c1c24;
+      --gold: #eab308;
+      --gold-hover: #facc15;
+      --gold-soft: rgba(234, 179, 8, 0.14);
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --border: #272732;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 105px;
+    }
+
+    header {
+      background: linear-gradient(180deg, #16161e 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #facc15, #b45309);
+      color: #0b0b0e;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 16px rgba(234, 179, 8, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-pill.live {
+      border-color: rgba(34, 197, 94, 0.5);
+      color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #0b0b0e;
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .featured-banner {
+      margin: 18px 16px 8px;
+      background: linear-gradient(135deg, #1a170e 0%, #14141a 55%, #191522 100%);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .featured-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0b0b0e;
+      background: var(--gold);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .featured-banner h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .featured-banner p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .controls {
+      padding: 12px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .track-grid {
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-box {
+      position: relative;
+      height: 150px;
+      background: linear-gradient(135deg, #242115, #171722);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-placeholder {
+      text-align: center;
+      padding: 12px;
+    }
+
+    .cover-placeholder .monogram {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .cover-placeholder small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .rank-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(11, 11, 14, 0.85);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .genre-pill {
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .track-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .social-btn {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .social-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .free-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    /* Mini Player */
+    .mini-player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #131319;
+      border-top: 1px solid rgba(234, 179, 8, 0.4);
+      padding: 10px 16px;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+    }
+
+    .player-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .now-playing h4 {
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    .now-playing p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circle-play {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gold);
+      color: #0b0b0e;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .comment-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .comment-item strong {
+      color: var(--gold);
+      display: block;
+      font-size: 12px;
+    }
+
+    .notice-box {
+      background: var(--gold-soft);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-row">
+      <div class="brand">
+        <div class="logo-badge">K2K</div>
+        <div>
+          <h1>Khan2kizzy Music</h1>
+          <p>Usambazaji • Upakuaji • Mauzo ya Nyimbo</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="status-pill" id="dbStatus">🟡 Local Mode</span>
+        <button class="btn btn-gold" onclick="openUploadModal()">+ Sambaza Wimbo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="featured-banner">
+      <div>
+        <span class="featured-tag">WIMBO WA WIKI</span>
+        <h2 id="featuredTitle">Maji ya Getini — Khan2kizzy</h2>
+        <p id="featuredDesc">Mdundo wa Bongo Flava wenye piano ya hisia na sauti ya kipekee. Sikiliza, acha maoni, au pakua sasa.</p>
+      </div>
+      <button class="btn btn-gold" onclick="playFeatured()">▶ Sikiliza Sasa</button>
+    </section>
+
+    <section class="controls">
+      <input type="text" id="searchInput" class="search-input" placeholder="Tafuta wimbo, msanii, au aina (mfano: Bongo Flava, Amapiano)..." oninput="renderTracks()" />
+      <div class="tabs" id="tabsRow">
+        <button class="tab-btn active" data-tab="All" onclick="setTab('All', this)">Zote</button>
+        <button class="tab-btn" data-tab="Trending" onclick="setTab('Trending', this)">🔥 Top 10 Trending</button>
+        <button class="tab-btn" data-tab="Mpya" onclick="setTab('Mpya', this)">Mpya</button>
+        <button class="tab-btn" data-tab="Bongo Flava" onclick="setTab('Bongo Flava', this)">Bongo Flava</button>
+        <button class="tab-btn" data-tab="Amapiano" onclick="setTab('Amapiano', this)">Amapiano</button>
+        <button class="tab-btn" data-tab="Kuuza / Exclusive" onclick="setTab('Kuuza / Exclusive', this)">Kuuza / Exclusive</button>
+      </div>
+    </section>
+
+    <section class="track-grid" id="trackGrid"></section>
+  </main>
+
+  <!-- Mini Player -->
+  <div class="mini-player">
+    <div class="player-inner">
+      <div class="now-playing">
+        <h4 id="playerTitle">Hakuna wimbo unaocheza</h4>
+        <p id="playerArtist">Bonyeza ▶ kwenye wimbo wowote kuanza kusikiliza</p>
+      </div>
+      <div class="player-controls">
+        <button class="circle-play" id="mainPlayBtn" onclick="toggleCurrentPlay()">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Track Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Sambaza Wimbo Mpya</h3>
+        <button class="close-btn" onclick="closeUploadModal()">&times;</button>
+      </div>
+      <form onsubmit="handleUploadTrack(event)">
+        <div class="form-group">
+          <label>Jina la Wimbo</label>
+          <input type="text" id="upTitle" required placeholder="Mfano: Maji ya Getini" />
+        </div>
+        <div class="form-group">
+          <label>Jina la Msanii</label>
+          <input type="text" id="upArtist" required placeholder="Mfano: Kantukiz / Khan2kizzy" />
+        </div>
+        <div class="form-group">
+          <label>Aina ya Muziki (Genre)</label>
+          <select id="upGenre">
+            <option value="Bongo Flava">Bongo Flava</option>
+            <option value="Amapiano">Amapiano</option>
+            <option value="R&B / Piano">R&B / Piano</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kundi / Hali</label>
+          <select id="upCategory">
+            <option value="Mpya">Mpya (Bure Promo)</option>
+            <option value="Kuuza / Exclusive">Kuuza / Exclusive</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bei (TZS — weka 0 kama ni bure kupakua)</label>
+          <input type="number" id="upPrice" value="0" min="0" step="500" />
+        </div>
+        <div class="form-group">
+          <label>Picha ya Cover Art (Hiari)</label>
+          <input type="file" id="upCover" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label>Faili la Audio — MP3/WAV (Hiari)</label>
+          <input type="file" id="upAudio" accept="audio/*" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Chapisha Wimbo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Comments Modal -->
+  <div class="modal-backdrop" id="commentsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="commentsTitle">Maoni ya Mashabiki</h3>
+        <button class="close-btn" onclick="closeCommentsModal()">&times;</button>
+      </div>
+      <div id="commentsList" style="max-height:240px; overflow-y:auto; margin-bottom:12px;"></div>
+      <form onsubmit="handleAddComment(event)">
+        <div class="form-group">
+          <label>Jina Lako</label>
+          <input type="text" id="commentAuthor" placeholder="Mfano: Shabiki wa Bongo Flava" />
+        </div>
+        <div class="form-group">
+          <label>Andika Maoni Yako</label>
+          <textarea id="commentText" rows="2" required placeholder="Wimbo umekaa vizuri sana..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Tuma Maoni</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Download / Buy Modal -->
+  <div class="modal-backdrop" id="actionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="actionTitle">Pakua / Nunua Wimbo</h3>
+        <button class="close-btn" onclick="closeActionModal()">&times;</button>
+      </div>
+      <div id="actionBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // HATUA YA SUPABASE: Badilisha URL na ANON KEY hapa chini ukiwa tayari kuwasha
+    // database ya pamoja kwa watumiaji wote. Ukibacha hivi ilivyo, app itafanya
+    // kazi kupitia Local Storage bila hitilafu yoyote.
+    // =========================================================================
+    const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-KEY";
+
+    const hasSupabaseConfig =
+      !SUPABASE_URL.includes("YOUR-PROJECT-ID") &&
+      !SUPABASE_ANON_KEY.includes("YOUR-SUPABASE-ANON-KEY");
+
+    const supabaseClient =
+      hasSupabaseConfig && window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    const STORAGE_KEY = "khan2kizzy_music_tracks_v1";
+    const COMMENTS_KEY = "khan2kizzy_music_comments_v1";
+
+    const DEFAULT_TRACKS = [
+      {
+        id: 1,
+        title: "Maji ya Getini",
+        artist: "Khan2kizzy",
+        genre: "Bongo Flava",
+        category: "Mpya",
+        price: 0,
+        cover_url: "",
+        audio_url: "",
+        plays: 148,
+        downloads: 64,
+        likes: 42,
+        notes: [261.63, 329.63, 392.0, 493.88]
+      },
+      {
+        id: 2,
+        title: "Sawa Vibe",
+        artist: "Kantukiz",
+        genre: "Amapiano",
+        category: "Mpya",
+        price: 0,
+        cover_url: "",
+        audio_url: "",
+        plays: 192,
+        downloads: 88,
+        likes: 57,
+        notes: [220.0, 261.63, 329.63, 392.0]
+      },
+      {
+        id: 3,
+        title: "Laabu Exclusive",
+        artist: "Khan2kizzy",
+        genre: "Bongo Flava",
+        category: "Kuuza / Exclusive",
+        price: 3000,
+        cover_url: "",
+        audio_url: "",
+        plays: 115,
+        downloads: 23,
+        likes: 35,
+        notes: [293.66, 369.99, 440.0, 523.25]
+      }
+    ];
+
+    let tracks = [];
+    let commentsMap = {};
+    let activeTab = "All";
+    let currentTrackId = null;
+    let isPlaying = false;
+    let synthTimer = null;
+    let audioCtx = null;
+    const htmlAudio = new Audio();
+    let activeCommentTrackId = null;
+
+    function formatTZS(amount) {
+      return "TZS " + Number(amount || 0).toLocaleString("en-US");
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
+      localStorage.setItem(COMMENTS_KEY, JSON.stringify(commentsMap));
+    }
+
+    async function loadInitialData() {
+      const statusEl = document.getElementById("dbStatus");
+      const savedComments = localStorage.getItem(COMMENTS_KEY);
+      commentsMap = savedComments ? JSON.parse(savedComments) : {
+        1: [{ author: "Juma M.", message: "Piano imegusa sana moyo, big up Khan2kizzy!" }]
+      };
+
+      if (supabaseClient) {
+        statusEl.textContent = "🟢 Live Database (Supabase)";
+        statusEl.classList.add("live");
+        const { data, error } = await supabaseClient
+          .from("tracks")
+          .select("*")
+          .order("id", { ascending: false });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          tracks = data.map(t => ({ ...t, notes: t.notes || [261.63, 329.63, 392.0, 493.88] }));
+          renderTracks();
+          return;
+        }
+      }
+
+      statusEl.textContent = "🟡 Local Mode";
+      statusEl.classList.remove("live");
+      const savedTracks = localStorage.getItem(STORAGE_KEY);
+      tracks = savedTracks ? JSON.parse(savedTracks) : [...DEFAULT_TRACKS];
+      renderTracks();
+    }
+
+    function setTab(tab, btn) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTracks();
+    }
+
+    function playSynthLoop(notes) {
+      clearInterval(synthTimer);
+      const stepNotes = notes && notes.length ? notes : [261.63, 329.63, 392.0, 493.88];
+      let step = 0;
+
+      const triggerNote = () => {
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(stepNotes[step % stepNotes.length], audioCtx.currentTime);
+
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.46);
+          step++;
+        } catch (e) {}
+      };
+
+      triggerNote();
+      synthTimer = setInterval(triggerNote, 500);
+    }
+
+    function stopAudioEngine() {
+      clearInterval(synthTimer);
+      synthTimer = null;
+      htmlAudio.pause();
+      isPlaying = false;
+      document.getElementById("mainPlayBtn").textContent = "▶";
+    }
+
+    async function playTrack(id) {
+      const track = tracks.find(t => t.id === id);
+      if (!track) return;
+
+      if (currentTrackId === id && isPlaying) {
+        stopAudioEngine();
+        renderTracks();
+        return;
+      }
+
+      stopAudioEngine();
+      currentTrackId = id;
+      isPlaying = true;
+      track.plays = (Number(track.plays) || 0) + 1;
+
+      document.getElementById("playerTitle").textContent = track.title;
+      document.getElementById("playerArtist").textContent = `${track.artist} • ${track.genre}`;
+      document.getElementById("mainPlayBtn").textContent = "❚❚";
+
+      if (track.audio_url) {
+        htmlAudio.src = track.audio_url;
+        htmlAudio.play().catch(() => playSynthLoop(track.notes));
+      } else {
+        playSynthLoop(track.notes);
+      }
+
+      if (supabaseClient) {
+        await supabaseClient.from("tracks").update({ plays: track.plays }).eq("id", track.id);
+      } else {
+        saveLocalState();
+      }
+
+      renderTracks();
+    }
+
+    function toggleCurrentPlay() {
+      if (!currentTrackId && tracks.length > 0) {
+        playTrack(tracks[0].id);
+        return;
+      }
+      if (isPlaying) {
+        stopAudioEngine();
+        renderTracks();
+      } else if (currentTrackId) {
+        const track = tracks.find(t => t.id === currentTrackId);
+        if (!track) return;
+        isPlaying = true;
+        document.getElementById("mainPlayBtn").textContent = "❚❚";
+        if (track.audio_url) {
+          htmlAudio.play().catch(() => playSynthLoop(track.notes));
+        } else {
+          playSynthLoop(track.notes);
+        }
+        renderTracks();
+      }
+    }
+
+    function playFeatured() {
+      if (tracks.length > 0) playTrack(tracks[0].id);
+    }
+
+    async function handleLike(id) {
+      const track = tracks.find(t => t.id === id);
+      if (!track) return;
+      track.likes = (Number(track.likes) || 0) + 1;
+
+      if (supabaseClient) {
+        await supabaseClient.from("tracks").update({ likes: track.likes }).eq("id", track.id);
+      } else {
+        saveLocalState();
+      }
+      renderTracks();
+    }
+
+    function openCommentsModal(id) {
+      activeCommentTrackId = id;
+      const track = tracks.find(t => t.id === id);
+      document.getElementById("commentsTitle").textContent = `Maoni — ${track ? track.title : ""}`;
+      renderCommentsList();
+      document.getElementById("commentsModal").classList.add("open");
+    }
+
+    function closeCommentsModal() {
+      document.getElementById("commentsModal").classList.remove("open");
+      activeCommentTrackId = null;
+    }
+
+    function renderCommentsList() {
+      const list = document.getElementById("commentsList");
+      const items = commentsMap[activeCommentTrackId] || [];
+      if (items.length === 0) {
+        list.innerHTML = `<p style="font-size:13px; color:var(--muted);">Hakuna maoni bado. Kuwa wa kwanza kuandika!</p>`;
+        return;
+      }
+      list.innerHTML = items
+        .map(c => `<div class="comment-item"><strong>${escapeHtml(c.author)}</strong><span>${escapeHtml(c.message)}</span></div>`)
+        .join("");
+    }
+
+    function handleAddComment(e) {
+      e.preventDefault();
+      if (!activeCommentTrackId) return;
+      const author = document.getElementById("commentAuthor").value.trim() || "Shabiki";
+      const message = document.getElementById("commentText").value.trim();
+      if (!message) return;
+
+      if (!commentsMap[activeCommentTrackId]) commentsMap[activeCommentTrackId] = [];
+      commentsMap[activeCommentTrackId].push({ author, message });
+
+      saveLocalState();
+      document.getElementById("commentText").value = "";
+      renderCommentsList();
+      renderTracks();
+    }
+
+    function openActionModal(id) {
+      const track = tracks.find(t => t.id === id);
+      if (!track) return;
+
+      document.getElementById("actionTitle").textContent = track.title;
+      const isFree = !track.price || Number(track.price) === 0;
+
+      if (isFree) {
+        document.getElementById("actionBody").innerHTML = `
+          <div class="notice-box">
+            Wimbo huu unapatikana <strong>Bure (Promo)</strong> kwa mashabiki na DJs.
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+            Msanii: <strong>${escapeHtml(track.artist)}</strong> • Aina: <strong>${escapeHtml(track.genre)}</strong>
+          </p>
+          <button class="btn btn-gold" style="width:100%;" onclick="completeDownload(${track.id})">⬇ Pakua Wimbo Sasa</button>
+        `;
+      } else {
+        document.getElementById("actionBody").innerHTML = `
+          <div class="notice-box">
+            <strong>Bei ya Wimbo: ${formatTZS(track.price)}</strong><br/>
+            Lipia kupitia <strong>M-Pesa</strong>, <strong>Mixx by Yas</strong>, au <strong>Airtel Money</strong>, kisha thibitisha ili upate faili kamili.
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+            1. Tuma ${formatTZS(track.price)} kwenda namba ya malipo ya Khan2kizzy.<br/>
+            2. Bonyeza kitufe hapa chini kurekodi upakuaji/oda yako.
+          </p>
+          <button class="btn btn-gold" style="width:100%;" onclick="completeDownload(${track.id})">Thibitisha Malipo & Pakua</button>
+        `;
+      }
+
+      document.getElementById("actionModal").classList.add("open");
+    }
+
+    function closeActionModal() {
+      document.getElementById("actionModal").classList.remove("open");
+    }
+
+    async function completeDownload(id) {
+      const track = tracks.find(t => t.id === id);
+      if (!track) return;
+      track.downloads = (Number(track.downloads) || 0) + 1;
+
+      if (supabaseClient) {
+        await supabaseClient.from("tracks").update({ downloads: track.downloads }).eq("id", track.id);
+      } else {
+        saveLocalState();
+      }
+
+      if (track.audio_url) {
+        const a = document.createElement("a");
+        a.href = track.audio_url;
+        a.download = `${track.title.replace(/\s+/g, "-")}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      document.getElementById("actionBody").innerHTML = `
+        <div class="notice-box" style="border-color:rgba(34,197,94,0.5); background:rgba(34,197,94,0.12); color:var(--success);">
+          <strong>✔ Imekamilika!</strong> Asante kwa kuunga mkono <strong>${escapeHtml(track.artist)}</strong> na <strong>Khan2kizzy Music</strong>.
+        </div>
+      `;
+      renderTracks();
+    }
+
+    function openUploadModal() {
+      document.getElementById("uploadModal").classList.add("open");
+    }
+
+    function closeUploadModal() {
+      document.getElementById("uploadModal").classList.remove("open");
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleUploadTrack(e) {
+      e.preventDefault();
+      const title = document.getElementById("upTitle").value.trim();
+      const artist = document.getElementById("upArtist").value.trim();
+      const genre = document.getElementById("upGenre").value;
+      const category = document.getElementById("upCategory").value;
+      const price = Number(document.getElementById("upPrice").value) || 0;
+      const coverFile = document.getElementById("upCover").files[0];
+      const audioFile = document.getElementById("upAudio").files[0];
+
+      let coverUrl = "";
+      let audioUrl = "";
+
+      if (coverFile) {
+        coverUrl = await readFileAsDataUrl(coverFile);
+      }
+      if (audioFile) {
+        audioUrl = URL.createObjectURL(audioFile);
+      }
+
+      const newTrack = {
+        id: Date.now(),
+        title,
+        artist,
+        genre,
+        category,
+        price,
+        cover_url: coverUrl,
+        audio_url: audioUrl,
+        plays: 0,
+        downloads: 0,
+        likes: 0,
+        notes: [261.63, 329.63, 392.0, 523.25]
+      };
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from("tracks")
+          .insert([{
+            title: newTrack.title,
+            artist: newTrack.artist,
+            genre: newTrack.genre,
+            category: newTrack.category,
+            price: newTrack.price,
+            cover_url: "",
+            audio_url: "",
+            plays: 0,
+            downloads: 0,
+            likes: 0
+          }])
+          .select()
+          .single();
+
+        if (!error && data) {
+          tracks.unshift({ ...data, cover_url: coverUrl, audio_url: audioUrl, notes: newTrack.notes });
+        } else {
+          tracks.unshift(newTrack);
+        }
+      } else {
+        tracks.unshift(newTrack);
+        saveLocalState();
+      }
+
+      e.target.reset();
+      closeUploadModal();
+      renderTracks();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTracks() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("trackGrid");
+
+      let list = [...tracks];
+
+      if (activeTab === "Trending") {
+        list.sort((a, b) => {
+          const scoreA = (Number(a.plays) || 0) + (Number(a.downloads) || 0) * 2 + (Number(a.likes) || 0);
+          const scoreB = (Number(b.plays) || 0) + (Number(b.downloads) || 0) * 2 + (Number(b.likes) || 0);
+          return scoreB - scoreA;
+        });
+        list = list.slice(0, 10);
+      } else if (activeTab !== "All") {
+        list = list.filter(t => t.category === activeTab || t.genre === activeTab);
+      }
+
+      if (q) {
+        list = list.filter(
+          t =>
+            t.title.toLowerCase().includes(q) ||
+            t.artist.toLowerCase().includes(q) ||
+            t.genre.toLowerCase().includes(q)
+        );
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = `<p style="color:var(--muted); text-align:center; grid-column:1/-1; padding:30px;">Hakuna wimbo uliopatikana.</p>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map((track, idx) => {
+          const isThisPlaying = currentTrackId === track.id && isPlaying;
+          const commentsCount = (commentsMap[track.id] || []).length;
+          const isFree = !track.price || Number(track.price) === 0;
+
+          return `
+            <article class="card">
+              <div class="cover-box">
+                ${activeTab === "Trending" ? `<span class="rank-badge">#${idx + 1}</span>` : ""}
+                ${
+                  track.cover_url
+                    ? `<img src="${track.cover_url}" alt="${escapeHtml(track.title)}" />`
+                    : `<div class="cover-placeholder"><div class="monogram">K2K</div><small>${escapeHtml(track.genre)}</small></div>`
+                }
+              </div>
+
+              <div class="card-body">
+                <div class="meta-top">
+                  <span class="genre-pill">${escapeHtml(track.genre)}</span>
+                  <span>${escapeHtml(track.category)}</span>
+                </div>
+
+                <div>
+                  <h3 class="track-title">${escapeHtml(track.title)}</h3>
+                  <p class="track-artist">${escapeHtml(track.artist)}</p>
+                </div>
+
+                <div class="stats-row">
+                  <span>▶ ${track.plays || 0}</span>
+                  <span>⬇ ${track.downloads || 0}</span>
+                  <span>❤ ${track.likes || 0}</span>
+                </div>
+
+                <div class="social-row">
+                  <button class="social-btn" onclick="handleLike(${track.id})">❤ Like (${track.likes || 0})</button>
+                  <button class="social-btn" onclick="openCommentsModal(${track.id})">💬 Maoni (${commentsCount})</button>
+                </div>
+
+                <div class="action-row">
+                  <button class="btn btn-outline" onclick="playTrack(${track.id})">${isThisPlaying ? "❚❚ Simamisha" : "▶ Cheza"}</button>
+                  <div>
+                    <span class="${isFree ? "free-label" : "price-label"}" style="margin-right:8px;">${isFree ? "BURE" : formatTZS(track.price)}</span>
+                    <button class="btn btn-gold" onclick="openActionModal(${track.id})">${isFree ? "Pakua" : "Nunua"}</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    loadInitialData();
+  </script>
+</body>
+</html>
